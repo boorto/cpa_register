@@ -1,4 +1,5 @@
 import json
+import os
 import socket
 import sys
 import threading
@@ -134,6 +135,30 @@ class ConfigPayload(BaseModel):
     upstash_key_prefix: str = "codex"
 
 
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    try:
+        return int(raw)
+    except ValueError:
+        return default
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None or str(raw).strip() == "":
+        return default
+    return str(raw).strip().lower() in ("1", "true", "yes", "on")
+
+
+def _env_str(name: str, default: str) -> str:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return str(raw)
+
+
 def payload_to_dict(payload: ConfigPayload) -> Dict[str, Any]:
     if hasattr(payload, "model_dump"):
         return payload.model_dump()
@@ -148,6 +173,32 @@ def parse_iso_timestamp(value: Any) -> Optional[int]:
     text = str(value or "").strip()
     if not text:
         return None
+
+
+def apply_env_overrides(config: ServiceConfig) -> ServiceConfig:
+    return ServiceConfig(
+        target_count=_env_int("TARGET_COUNT", config.target_count),
+        check_interval_seconds=_env_int("CHECK_INTERVAL_SECONDS", config.check_interval_seconds),
+        redis_cleanup_interval_seconds=_env_int("REDIS_CLEANUP_INTERVAL_SECONDS", config.redis_cleanup_interval_seconds),
+        proxy_url=_env_str("PROXY_URL", config.proxy_url),
+        concurrent_workers=_env_int("CONCURRENT_WORKERS", config.concurrent_workers),
+        automation_enabled=_env_bool("AUTOMATION_ENABLED", config.automation_enabled),
+        registration_provider=_env_str("REGISTRATION_PROVIDER", config.registration_provider),
+        registration_email_note=_env_str("REGISTRATION_EMAIL_NOTE", config.registration_email_note),
+        duckmail_api_key=_env_str("DUCKMAIL_API_KEY", config.duckmail_api_key),
+        duckmail_preferred_domain=_env_str("DUCKMAIL_PREFERRED_DOMAIN", config.duckmail_preferred_domain),
+        duckmail_expires_in=_env_int("DUCKMAIL_EXPIRES_IN", config.duckmail_expires_in),
+        yyds_base_url=_env_str("YYDS_BASE_URL", config.yyds_base_url),
+        yyds_api_key=_env_str("YYDS_API_KEY", config.yyds_api_key),
+        yyds_preferred_domain=_env_str("YYDS_PREFERRED_DOMAIN", config.yyds_preferred_domain),
+        yyds_expires_in=_env_int("YYDS_EXPIRES_IN", config.yyds_expires_in),
+        cpa_base_url=_env_str("CPA_BASE_URL", config.cpa_base_url),
+        cpa_management_key=_env_str("CPA_MANAGEMENT_KEY", config.cpa_management_key),
+        cpa_verify_tls=_env_bool("CPA_VERIFY_TLS", config.cpa_verify_tls),
+        upstash_rest_url=_env_str("UPSTASH_REST_URL", config.upstash_rest_url),
+        upstash_rest_token=_env_str("UPSTASH_REST_TOKEN", config.upstash_rest_token),
+        upstash_key_prefix=_env_str("UPSTASH_KEY_PREFIX", config.upstash_key_prefix),
+    )
     try:
         if text.endswith("Z"):
             text = text[:-1] + "+00:00"
@@ -450,9 +501,9 @@ class ServiceManager:
         if not self.config_path.exists():
             config = ServiceConfig()
             self._save_config(config)
-            return config
+            return apply_env_overrides(config)
         raw = json.loads(self.config_path.read_text(encoding="utf-8"))
-        return ServiceConfig(**raw)
+        return apply_env_overrides(ServiceConfig(**raw))
 
     def _save_config(self, config: ServiceConfig) -> None:
         self.config_path.write_text(
@@ -809,6 +860,11 @@ def api_stats() -> JSONResponse:
     return JSONResponse(manager.get_state())
 
 
+@app.get("/healthz")
+def healthz() -> JSONResponse:
+    return JSONResponse({"ok": True, "service": "codex-dashboard"})
+
+
 @app.get("/api/config")
 def api_config() -> JSONResponse:
     return JSONResponse(manager.get_config())
@@ -865,8 +921,8 @@ def get_access_urls(host: str, port: int) -> List[str]:
 
 
 def main() -> None:
-    host = "0.0.0.0"
-    port = 8080
+    host = os.getenv("HOST", "0.0.0.0")
+    port = _env_int("PORT", 8080)
     print("[*] Codex Control Panel 启动中...")
     for url in get_access_urls(host, port):
         print("[*] 访问地址: {0}".format(url))

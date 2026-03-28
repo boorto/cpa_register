@@ -33,6 +33,8 @@ uv run codex_dashboard.py
 http://127.0.0.1:8080
 ```
 
+如果部署在 Render，服务会自动读取 `PORT` 环境变量。
+
 ## 配置
 
 首次使用时：
@@ -40,6 +42,26 @@ http://127.0.0.1:8080
 1. 复制 [`service_config.example.json`](./service_config.example.json) 为 `service_config.json`
 2. 填入 CPA、Upstash、邮箱 provider 等配置
 3. 启动服务并在 `/config` 页面调整参数
+
+## Render 部署
+
+项目已包含 [`render.yaml`](./render.yaml)，可以直接从 GitHub 仓库创建 Render Blueprint 或 Web Service。
+
+建议在 Render 上使用环境变量配置以下项目：
+
+- `PROXY_URL`
+- `CPA_BASE_URL`
+- `CPA_MANAGEMENT_KEY`
+- `UPSTASH_REST_URL`
+- `UPSTASH_REST_TOKEN`
+- `DUCKMAIL_API_KEY` 或 `YYDS_*`
+
+说明：
+
+- Render 容器文件系统默认不是持久化存储
+- 页面里修改的 `service_config.json` 在重启或重新部署后可能丢失
+- 线上部署建议以 Render 环境变量为准
+- 当前代码会在启动时优先读取环境变量覆盖本地配置文件
 
 ## 安全说明
 

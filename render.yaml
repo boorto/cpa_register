@@ -1,0 +1,51 @@
+services:
+  - type: web
+    name: cpa-register
+    runtime: python
+    branch: main
+    buildCommand: pip install .
+    startCommand: python codex_dashboard.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: TARGET_COUNT
+        value: 1000
+      - key: CHECK_INTERVAL_SECONDS
+        value: 3600
+      - key: REDIS_CLEANUP_INTERVAL_SECONDS
+        value: 3600
+      - key: CONCURRENT_WORKERS
+        value: 3
+      - key: AUTOMATION_ENABLED
+        value: "false"
+      - key: REGISTRATION_PROVIDER
+        value: tempmail_lol
+      - key: DUCKMAIL_EXPIRES_IN
+        value: 3600
+      - key: YYDS_EXPIRES_IN
+        value: 3600
+      - key: CPA_VERIFY_TLS
+        value: "true"
+      - key: UPSTASH_KEY_PREFIX
+        value: codex
+      - key: PROXY_URL
+        sync: false
+      - key: DUCKMAIL_API_KEY
+        sync: false
+      - key: DUCKMAIL_PREFERRED_DOMAIN
+        sync: false
+      - key: YYDS_BASE_URL
+        sync: false
+      - key: YYDS_API_KEY
+        sync: false
+      - key: YYDS_PREFERRED_DOMAIN
+        sync: false
+      - key: CPA_BASE_URL
+        sync: false
+      - key: CPA_MANAGEMENT_KEY
+        sync: false
+      - key: UPSTASH_REST_URL
+        sync: false
+      - key: UPSTASH_REST_TOKEN
+        sync: false
