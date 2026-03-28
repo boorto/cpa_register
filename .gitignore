@@ -1,0 +1,16 @@
+.DS_Store
+.idea/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+
+accounts.json
+cliproxyapi_auths/
+service_config.json
+register_副本.py
+
+.env
+.env.*

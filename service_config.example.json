@@ -1,0 +1,23 @@
+{
+  "target_count": 1000,
+  "check_interval_seconds": 3600,
+  "redis_cleanup_interval_seconds": 3600,
+  "proxy_url": "http://127.0.0.1:7890",
+  "concurrent_workers": 3,
+  "automation_enabled": false,
+  "registration_provider": "tempmail_lol",
+  "registration_email_note": "支持 TempMail.lol、DuckMail、YYDS Mail。",
+  "duckmail_api_key": "",
+  "duckmail_preferred_domain": "",
+  "duckmail_expires_in": 3600,
+  "yyds_base_url": "",
+  "yyds_api_key": "",
+  "yyds_preferred_domain": "",
+  "yyds_expires_in": 3600,
+  "cpa_base_url": "",
+  "cpa_management_key": "",
+  "cpa_verify_tls": true,
+  "upstash_rest_url": "",
+  "upstash_rest_token": "",
+  "upstash_key_prefix": "codex"
+}

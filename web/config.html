@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Codex Config</title>
+  <link rel="stylesheet" href="/static/styles.css?v=20260328b" />
+</head>
+<body data-page="config">
+  <div class="shell">
+    <header class="hero compact-hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Configuration</p>
+        <h1>配置页面</h1>
+        <p class="hero-text">
+          设置目标数量、检测节奏、邮箱 provider、CPA 地址以及 Upstash 存储与清理信息。
+        </p>
+      </div>
+    </header>
+
+    <nav class="top-nav">
+      <a class="top-nav-link" href="/">统计面板</a>
+      <a class="top-nav-link active" href="/config">配置页面</a>
+    </nav>
+
+    <main class="single-layout">
+      <section class="panel config-panel">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Configuration</p>
+            <h2>服务配置</h2>
+          </div>
+        </div>
+
+        <form id="configForm" class="config-form">
+          <div class="form-grid">
+            <label>
+              <span>目标个数</span>
+              <input type="number" id="target_count" min="1" />
+            </label>
+
+            <label>
+              <span>检测间隔（秒）</span>
+              <input type="number" id="check_interval_seconds" min="60" />
+            </label>
+
+            <label>
+              <span>Redis 清理间隔（秒）</span>
+              <input type="number" id="redis_cleanup_interval_seconds" min="0" />
+            </label>
+
+            <label>
+              <span>代理地址</span>
+              <input type="text" id="proxy_url" placeholder="http://127.0.0.1:7890" />
+            </label>
+
+            <label>
+              <span>并发线程数</span>
+              <input type="number" id="concurrent_workers" min="1" max="10" />
+            </label>
+
+            <label>
+              <span>注册邮箱提供方</span>
+              <select id="registration_provider">
+                <option value="tempmail_lol">TempMail.lol</option>
+                <option value="duckmail">DuckMail</option>
+                <option value="yyds_mail">YYDS Mail</option>
+              </select>
+            </label>
+
+            <label class="wide">
+              <span>注册邮箱说明</span>
+              <textarea id="registration_email_note" rows="3"></textarea>
+            </label>
+
+            <div class="provider-block wide" data-provider-block="tempmail_lol">
+              <div class="provider-hint">
+                <strong>TempMail.lol</strong>
+                <span>当前无需额外参数，直接使用平台自动创建临时邮箱。</span>
+              </div>
+            </div>
+
+            <div class="provider-block wide" data-provider-block="duckmail">
+              <div class="provider-fields provider-fields-duckmail">
+                <label>
+                  <span>DuckMail API Key</span>
+                  <input type="password" id="duckmail_api_key" placeholder="可选，私有域名时使用" />
+                </label>
+
+                <label>
+                  <span>DuckMail 域名</span>
+                  <input type="text" id="duckmail_preferred_domain" placeholder="可选，例如 duckmail.sbs" />
+                </label>
+
+                <label>
+                  <span>DuckMail 邮箱有效期（秒）</span>
+                  <input type="number" id="duckmail_expires_in" min="0" />
+                </label>
+              </div>
+            </div>
+
+            <div class="provider-block wide" data-provider-block="yyds_mail">
+              <div class="provider-fields provider-fields-yyds">
+                <label class="wide-field">
+                  <span>YYDS Mail API Base URL</span>
+                  <input type="text" id="yyds_base_url" placeholder="例如 https://vip.215.im 或 https://vip.215.im/v1" />
+                </label>
+
+                <label>
+                  <span>YYDS Mail API Key</span>
+                  <input type="password" id="yyds_api_key" />
+                </label>
+
+                <label>
+                  <span>YYDS Mail 域名</span>
+                  <input type="text" id="yyds_preferred_domain" placeholder="可选指定域名" />
+                </label>
+
+                <label>
+                  <span>YYDS Mail 邮箱有效期（秒）</span>
+                  <input type="number" id="yyds_expires_in" min="0" />
+                </label>
+              </div>
+            </div>
+
+            <label>
+              <span>CPA 地址</span>
+              <input type="text" id="cpa_base_url" placeholder="https://your-cpa.example.com" />
+            </label>
+
+            <label>
+              <span>CPA 管理密钥</span>
+              <input type="password" id="cpa_management_key" placeholder="Bearer key 的原始值" />
+            </label>
+
+            <label>
+              <span>Upstash REST 地址</span>
+              <input type="text" id="upstash_rest_url" placeholder="https://xxx.upstash.io" />
+            </label>
+
+            <label>
+              <span>Upstash Token</span>
+              <input type="password" id="upstash_rest_token" />
+            </label>
+
+            <label>
+              <span>Upstash Key 前缀</span>
+              <input type="text" id="upstash_key_prefix" placeholder="codex" />
+            </label>
+
+            <label class="checkbox">
+              <input type="checkbox" id="automation_enabled" />
+              <span>开启自动补量</span>
+            </label>
+
+            <label class="checkbox">
+              <input type="checkbox" id="cpa_verify_tls" />
+              <span>校验 CPA TLS 证书</span>
+            </label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn primary">保存配置</button>
+            <span id="saveMessage" class="save-message"></span>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js?v=20260328b"></script>
+</body>
+</html>
